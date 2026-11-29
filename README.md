@@ -110,7 +110,7 @@ The historical exploratory branch is archived in [`notebooks_only_repo/notebooks
 
 The autonomous decision support system for translating diagnostic findings (from Leaf Disease CNNs and Soil Chemical sensors) into actionable chemical prescriptions, soil amendments, dosages, and recovery advisories is implemented in [`notebooks/15_fertilizer_recommendation_xgboost_shap.ipynb`](notebooks/15_fertilizer_recommendation_xgboost_shap.ipynb).
 
-- **Knowledge Base Dataset:** 122 expert agricultural diagnostic rules covering 5 cash crops (**Guava, Papaya, Brinjal, Cumin, Castor**) spanning Biotic and Abiotic conditions from [`Final Fertilizer recovery sheet.xlsx`](Final%20Fertilizer%20recovery%20sheet.xlsx).
+- **Notebook input version:** The stored Notebook 15 output reports 113 rows from [`New_Final Fertilizer recovery sheet.xlsx`](New_Final%20Fertilizer%20recovery%20sheet.xlsx), while older documentation refers to 122 rules in [`Final Fertilizer recovery sheet.xlsx`](Final%20Fertilizer%20recovery%20sheet.xlsx). Resolve this workbook/version difference before treating either count as canonical.
 - **Target Standardization (9 Mutually Exclusive Intervention Classes):**
   1. `Nitrogenous_Fertilizer (Urea)`
   2. `Phosphatic_Fertilizer (SSP/DAP)`
@@ -122,7 +122,7 @@ The autonomous decision support system for translating diagnostic findings (from
   8. `Bio_Control_Organic_Care (Trichoderma/FYM)`
   9. `No_Chemical_Fertilizer (Toxicity/Flushing)` — Essential agronomic intervention to cease fertilization upon detecting toxic excess.
 - **Smart ML Engineering & Feature Necessity Audit:**
-  - **Discarded / Non-Predictive:** `CNN_Label_ID` (arbitrary 0–121 row index memorized by trees).
+  - **Discarded / Non-Predictive:** `CNN_Label_ID` (arbitrary row index memorized by trees).
   - **Discarded from Input (Target Leakage):** `Dosage (gm or ml per liter / plant)` and `Farmer Advisory / Recovery Suggestion` (downstream prescription outputs, not input sensor features).
   - **Retained & Harmonized Predictors:** `Crop`, `Type` (Biotic vs Abiotic), `Param_Clean` (15 standardized physiological domains), `Parameter Level (Low/High)`, and composite stress terms (`Param_x_Level`).
 - **Trained Model Artifacts:**
@@ -132,15 +132,20 @@ The autonomous decision support system for translating diagnostic findings (from
   - Feature schema: [`models/fertilizer_model_features.json`](models/fertilizer_model_features.json)
   - Master prescription & advisory database: [`models/fertilizer_prescriptions_lookup.json`](models/fertilizer_prescriptions_lookup.json)
 
-#### 📊 Model Performance & Verification Metrics
+#### 📊 Recorded Notebook 15 Metrics (Not an Independent Generalization Estimate)
 
-| Metric | Result | Interpretation |
+The stored Notebook 15 execution reports 95.24% stratified 5-fold CV accuracy and 94.25% holdout accuracy (213/226). However, its data-preparation cell makes 10 identical copies of each source row before a random row-level split, so copies of the same guideline can occur in both training and test sets. These scores are therefore contaminated by duplicate leakage and must not be presented as performance on unseen farms. A trustworthy independent test accuracy has not been established.
+
+| Metric | Stored output | Qualification |
 | :--- | :---: | :--- |
-| **Stratified 5-Fold CV Accuracy** | **96.01%** | Consistent generalization across cross-validation folds |
-| **Test Set Accuracy (Holdout 20%)** | **92.62%** | High multiclass classification accuracy (226 / 244 test samples correct) |
-| **Weighted F1-Score** | **93.28%** | Support-weighted harmonic mean across all 9 intervention classes |
-| **Macro F1-Score** | **91.26%** | Balanced performance across both frequent and rare intervention types |
-| **Multi-Class ROC-AUC (OvR)** | **0.9986** | Near-perfect probability calibration and ranking |
+| **Stratified 5-Fold CV Accuracy** | **95.24%** | Cross-validation uses the duplicated rows; not an independent estimate |
+| **Holdout Test Accuracy** | **94.25% (213/226)** | Random split of duplicated rows; not a valid unseen-guideline test |
+| **Weighted F1-Score** | **94.30%** | Reported on the same duplicate-contaminated holdout |
+| **Macro F1-Score** | **93.98%** | Reported on the same duplicate-contaminated holdout |
+| **Macro Precision / Recall** | **94.56% / 93.90%** | Reported on the same duplicate-contaminated holdout |
+| **Multi-Class ROC-AUC (OvR)** | **0.9989** | Ranking metric on the same duplicate-contaminated holdout; not a calibration score |
+
+Re-evaluate by splitting on unique source guidelines (or, preferably, on independently collected farm cases) before claiming generalization.
 
 #### 🔬 Explainable AI (SHAP) & Publication-Ready Figures (300 DPI)
 - **Global Feature Weights:** SHAP TreeExplainer reveals that interaction between parameter domain and deficiency/excess direction (`Param_x_Level`) dominates tree splits, followed by etiology (`Type_Biotic` vs `Type_Abiotic`) and crop species.
@@ -223,9 +228,9 @@ The older saved outputs and model metrics were produced from previous dataset ve
 | EfficientNetB0 final checkpoint | 96.86% | 97.10% | 96.86% | 96.86% | Complete weighted aggregate and per-class report |
 | ResNet50 phase-2 training evaluation | 96.74% | 96.62% | 96.65% | 96.49% | Complete macro aggregate; weighted F1 96.78% |
 | Soil Health XGBoost best model (Notebook 14) | 90.60% – 91.81% | 91.82% | 90.60% | 90.44% | Stratified 5-fold CV 91.12%, ROC-AUC 0.9321 |
-| Fertilizer Recommendation XGBoost engine (Notebook 15) | 92.62% | 95.79% | 92.62% | 93.28% | Stratified 5-fold CV 96.01%, ROC-AUC 0.9986 |
+| Fertilizer Recommendation XGBoost engine (Notebook 15) | 94.25%* | 94.56% | 93.90% | 94.30% | *Stored output only; duplicate rows cross the train/test split; CV 95.24% is similarly contaminated |
 
-The older `results/reports/model_comparison.csv` and model-by-model metrics were generated before the leakage-safe split was introduced. Do not treat them as corrected-flow results or merge them with future runs. Rerun the same evaluator on each final checkpoint and the new untouched test split before making a definitive paper table.
+The fertilizer metrics marked above are stored notebook outputs, not validated estimates for unseen guidelines or farms: the notebook duplicates each source row 10 times before splitting. Other older `results/reports/model_comparison.csv` and model-by-model results are historical as well. Rerun evaluation using unique/grouped guidelines or independent farm data before making definitive research or production claims.
 
 ### Model-by-model evidence
 
@@ -313,7 +318,7 @@ Example Android/Python deployment flow:
 #### Precision Fertilizer Recommendation & Crop Recovery XGBoost Model (Notebook 15)
 
 - **Purpose:** autonomous multimodal Decision Support System (DSS) translating crop leaf disease detections (from CNNs) and soil test parameters into actionable chemical prescriptions, soil amendments, dosages, and farmer recovery advisories.
-- **Knowledge Base Dataset:** 122 expert agricultural diagnostic rules covering 5 cash crops (Guava, Papaya, Brinjal, Cumin, Castor) from `Final Fertilizer recovery sheet.xlsx`.
+- **Dataset version:** The stored Notebook 15 output reports 113 source rows, while older documentation refers to 122 rules from a different workbook. Confirm and standardize the workbook before reporting a canonical dataset size.
 - **Target Taxonomy (9 Mutually Exclusive Intervention Classes):**
   1. `Nitrogenous_Fertilizer (Urea)`
   2. `Phosphatic_Fertilizer (SSP/DAP)`
@@ -329,13 +334,14 @@ Example Android/Python deployment flow:
   - Discarded downstream outputs `Dosage` and `Farmer Advisory` from input features (eliminating target leakage).
   - Standardized 38 raw text parameter variants into 15 physiological domains (`Nitrogen`, `Phosphorus`, `Potassium`, `Zinc`, `Iron`, `Sulphur`, `Boron`, `Magnesium`, `pH`, `Salinity_EC_Cl`, `Soil_Moisture`, `Humidity`, `Fungus`, `Pest_Insect`, `Virus`).
   - Constructed composite physiological stress interaction terms (`Param_x_Level`).
-- **Optimal Hyperparameters:** `n_estimators=100`, `max_depth=4`, `learning_rate=0.08`, `subsample=0.85`, `colsample_bytree=0.85`, `eval_metric='mlogloss'`.
-- **Verified Performance Metrics:**
-  - *Stratified 5-Fold Cross-Validation Accuracy:* **96.01%** across validation folds.
-  - *Holdout Test Accuracy (20% Holdout, 244 samples):* **92.62%** (226/244 correct predictions).
-  - *Weighted F1-Score:* **93.28%**; Macro F1-Score: **91.26%**.
-  - *Macro Precision:* **92.87%**; Macro Recall: **92.57%**.
-  - *Multi-Class ROC-AUC (OvR):* **0.9986** (near-perfect probability calibration and ranking).
+- **Stored Notebook 15 Hyperparameters:** `n_estimators=150`, `max_depth=4`, `learning_rate=0.03`, `subsample=1.0`, `colsample_bytree=0.85`.
+- **Recorded Performance (Duplicate-Contaminated; Not Verified Generalization):**
+  - *Stratified 5-Fold CV Accuracy:* **95.24%** on the duplicated rows.
+  - *Holdout Test Accuracy:* **94.25%** (213/226); source-row copies can appear in both splits.
+  - *Weighted F1-Score:* **94.30%**; Macro F1-Score: **93.98%**.
+  - *Macro Precision:* **94.56%**; Macro Recall: **93.90%**.
+  - *Multi-Class ROC-AUC (OvR):* **0.9989** on the same contaminated holdout.
+  - **Status:** No independent test accuracy for unseen guidelines or farms is currently established.
 - **Explainability Evidence:**
   - Multi-class SHAP TreeExplainer confirms that the model decision boundaries align strictly with agronomic science (e.g. Nitrogen deficiency directs probability to Urea with +5.8 log-odds; salinity stress directs probability to Gypsum; nutrient excess commands immediate cessation of fertilizer).
   - Publication figures (300 DPI) saved under `results/`:
