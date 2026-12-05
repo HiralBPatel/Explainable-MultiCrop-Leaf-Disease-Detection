@@ -223,10 +223,10 @@ The older saved outputs and model metrics were produced from previous dataset ve
 
 | Model / artifact | Accuracy | Precision | Recall | F1-score | Evidence status |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Custom CNN baseline report | 96.40% | 96.67% | 96.40% | 96.46% | Complete aggregate report |
-| MobileNetV2 detailed evaluation | 90.12% | 90.72% | 90.12% | 89.91% | Complete weighted aggregate and per-class report |
-| EfficientNetB0 final checkpoint | 96.86% | 97.10% | 96.86% | 96.86% | Complete weighted aggregate and per-class report |
-| ResNet50 phase-2 training evaluation | 96.74% | 96.62% | 96.65% | 96.49% | Complete macro aggregate; weighted F1 96.78% |
+| Custom CNN current notebook validation | 85.02% | 86.41% | 85.02% | 84.61% | Current saved validation report (247 images); no current-split test report |
+| MobileNetV2 detailed evaluation | 90.12% | 90.72% | 90.12% | 89.91% | Historical 860-image report; weighted metrics |
+| EfficientNetB0 final checkpoint | 96.86% | 97.10% | 96.86% | 96.86% | Historical 860-image checkpoint report; weighted metrics |
+| ResNet50 saved-checkpoint evaluation | 2.44% | 0.06% | 2.44% | 0.12% | Saved-checkpoint report on 860 images; weighted metrics |
 | Soil Health XGBoost best model (Notebook 14) | 90.60% – 91.81% | 91.82% | 90.60% | 90.44% | Stratified 5-fold CV 91.12%, ROC-AUC 0.9321 |
 | Fertilizer Recommendation XGBoost engine (Notebook 15) | 94.25%* | 94.56% | 93.90% | 94.30% | *Stored output only; duplicate rows cross the train/test split; CV 95.24% is similarly contaminated |
 
@@ -239,10 +239,11 @@ The fertilizer metrics marked above are stored notebook outputs, not validated e
 - **Purpose:** non-pretrained baseline for measuring the benefit of transfer learning.
 - **Training configuration:** 40 total epochs (two stages: epochs 1–20 and 21–40), with a batch size of 16, as configured in `notebooks/05_cnn_baseline.ipynb`.
 - **Hardware context:** the current laptop reports 16 GB of RAM and Intel Iris Xe integrated graphics. The saved notebook output shows no TensorFlow GPU devices detected (`GPU Devices Available: []`), so this CNN run used the CPU rather than the GPU.
-- **Reported test metrics:** accuracy 0.963953, weighted precision 0.966697, weighted recall 0.963953, weighted F1 0.964581.
+- **Latest saved notebook validation report (247 images):** accuracy 0.850202 (85.02%), weighted precision 0.864122 (86.41%), weighted recall 0.850202 (85.02%), and weighted F1 0.846060 (84.61%). Source: `results/reports/cnn_baseline_validation_metrics.json`.
+- **Historical test report (860 images):** accuracy 0.963953 (96.40%), weighted precision 0.966697 (96.67%), weighted recall 0.963953 (96.40%), and weighted F1 0.964581 (96.46%). This is from an older split and is not a result on the current 243-image test split.
 - **Training evidence:** `results/reports/cnn_baseline_history.json`, `custom_cnn_part1_history.json`, and `custom_cnn_part2_history.json`.
 - **Confusion matrices:** `results/plots/cnn_confusion_matrix.png` and `cnn_confusion_matrix_normalized.png`.
-- **Metric source:** `results/reports/cnn_baseline_metrics.json`.
+- **Metric source:** `results/reports/cnn_baseline_validation_metrics.json` for the latest saved validation results; `results/reports/cnn_baseline_metrics.json` contains the historical test report.
 - **Available checkpoints:** `models/cnn/cnn_baseline.h5`, `best_model.h5`, `best_model.keras`, and `custom_cnn_final_valacc_0.9744.h5`.
 
 #### MobileNetV2
@@ -260,7 +261,7 @@ The fertilizer metrics marked above are stored notebook outputs, not validated e
 #### EfficientNetB0
 
 - **Purpose:** accuracy-efficiency trade-off for production deployment.
-- **Verified final-checkpoint metrics:** accuracy 0.968605 (96.86%), weighted precision 0.970987 (97.10%), weighted recall 0.968605 (96.86%), and weighted F1 0.968578 (96.86%). Macro precision is 0.969413 (96.94%), macro recall is 0.968915 (96.89%), and macro F1 is 0.967927 (96.79%).
+- **Stored final-checkpoint metrics (860-image historical split):** accuracy 0.968605 (96.86%), weighted precision 0.970987 (97.10%), weighted recall 0.968605 (96.86%), and weighted F1 0.968578 (96.86%). Macro precision is 0.969413 (96.94%), macro recall is 0.968915 (96.89%), and macro F1 is 0.967927 (96.79%).
 - **Model details:** 4,420,683 total parameters, input size 256x256x3, and 860 test samples.
 - **Training configuration in metadata:** 25 frozen-base epochs, 20 fine-tuning epochs, batch size 8.
 - **Evidence:** `models/efficientnetb0/efficientnetb0_metadata.json`, `results/reports/efficientnetb0_metrics_complete.json`, phase history plots, and `results/confusion_matrix/efficientnetb0_phase2_cm.npy`.
@@ -280,7 +281,7 @@ The project includes TensorFlow Lite exports for running inference on Android, e
 - **Conversion report:** `results/reports/tflite_conversion_report.json`.
 - **Metadata:** `models/tflite/metadata.json`, when included with the exported model package.
 - **Deployment recommendation:** use `model_quantized.tflite` for the smallest footprint; validate latency and accuracy on the target device before release.
-- **Important evaluation note:** the 88% and 90% values come from the TFLite conversion evaluation. They must not be compared directly with the 96.98% EfficientNetB0 training/checkpoint metadata value unless the same test images, preprocessing, labels, and evaluation code are used.
+- **Important evaluation note:** the 88% and 90% values come from the TFLite conversion evaluation. They must not be compared directly with the 96.86% EfficientNetB0 stored checkpoint-report value unless the same test images, preprocessing, labels, and evaluation code are used.
 - **Runtime requirement:** the mobile application must use the same input resolution, channel order, scaling, class-index mapping, and output label list used during training. A wrong preprocessing range can make a strong model appear close to random performance.
 
 Example Android/Python deployment flow:
@@ -294,14 +295,12 @@ Example Android/Python deployment flow:
 #### ResNet50
 
 - **Purpose:** high-capacity accuracy reference and explainability model.
-- **Verified phase-2 training metrics:** accuracy 0.9674 (96.74%), macro precision 0.9662 (96.62%), macro recall 0.9665 (96.65%), macro F1 0.9649 (96.49%), and weighted F1 0.9678 (96.78%).
-- **Phase-2 comparison:** phase 1 accuracy was 0.8605, while phase 2 improved by 0.1070 (+12.4%). Macro precision improved from 0.8782 to 0.9662, macro recall from 0.8676 to 0.9665, macro F1 from 0.8649 to 0.9649, and weighted F1 from 0.8598 to 0.9678.
-- **Primary metric source:** the phase-2 output in `09_resnet50_transfer_learning.ipynb`, generated by `evaluate_and_report_metrics` on the phase-2 model and the 860-image test split.
-- **Phase-2 evidence:** `results/logs/resnet50_phase2_class_metrics.json` and `results/confusion_matrix/resnet50_phase2_cm.npy`.
-- **Saved-checkpoint evidence:** `results/reports/resnet50_metrics_complete.json` contains a separate evaluation of the current `resnet50_final.h5` artifact.
+- **Saved-checkpoint test report (860 images):** accuracy 0.024419 (2.44%), weighted precision 0.000597 (0.06%), weighted recall 0.024419 (2.44%), and weighted F1 0.001165 (0.12%).
+- **Evaluation details:** the stored per-class report shows predictions collapsed to one class. The notebook's phase comparisons evaluate `X_val` (validation data), despite some cell headings calling it a test set; do not describe the phase-comparison figures as test results.
+- **Metric sources:** `results/reports/resnet50_metrics_complete.json` for saved-checkpoint test metrics; `results/logs/resnet50_phase2_class_metrics.json` for phase-2 per-class metrics.
 - **Historical artifacts:** `results/confusion_matrix/resnet50_phase1_cm.npy`, `resnet50_phase1_cm.png`, and `resnet50_phase2_cm.npy` belong to earlier runs.
 - **Explainability evidence:** Grad-CAM uses `conv5_block3_3_conv`; see `results/reports/explainability_report.json` and `results/plots/gradcam_*.png`.
-- **Artifact warning:** the current saved `resnet50_final.h5` evaluation reports 2.44%, while the phase-2 in-memory training evaluation reports 96.74%. Use the phase-2 values for the training-results table, but regenerate and verify the saved checkpoint before claiming deployment or release reproducibility.
+- **Artifact warning:** the saved-checkpoint report and phase-2 per-class report both show approximately 2.44% accuracy, not the previously documented 96.74%. Retrain and evaluate the checkpoint on the corrected split before claiming useful ResNet50 performance.
 
 #### Soil Health Classification XGBoost Model (Notebook 14)
 
