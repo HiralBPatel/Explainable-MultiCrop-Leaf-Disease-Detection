@@ -237,6 +237,7 @@ The fertilizer metrics marked above are stored notebook outputs, not validated e
 #### Custom CNN baseline
 
 - **Purpose:** non-pretrained baseline for measuring the benefit of transfer learning.
+- **Training configuration:** 40 total epochs (two stages: epochs 1–20 and 21–40), with a batch size of 16, as configured in `notebooks/05_cnn_baseline.ipynb`.
 - **Reported test metrics:** accuracy 0.963953, weighted precision 0.966697, weighted recall 0.963953, weighted F1 0.964581.
 - **Training evidence:** `results/reports/cnn_baseline_history.json`, `custom_cnn_part1_history.json`, and `custom_cnn_part2_history.json`.
 - **Confusion matrices:** `results/plots/cnn_confusion_matrix.png` and `cnn_confusion_matrix_normalized.png`.
