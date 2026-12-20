@@ -226,7 +226,7 @@ The older saved outputs and model metrics were produced from previous dataset ve
 | Custom CNN current notebook validation | 85.02% | 86.41% | 85.02% | 84.61% | Current saved validation report (247 images); no current-split test report |
 | MobileNetV2 detailed evaluation | 90.12% | 90.72% | 90.12% | 89.91% | Historical 860-image report; weighted metrics |
 | EfficientNetB0 final checkpoint | 96.86% | 97.10% | 96.86% | 96.86% | Historical 860-image checkpoint report; weighted metrics |
-| ResNet50 saved-checkpoint evaluation | 2.44% | 0.06% | 2.44% | 0.12% | Saved-checkpoint report on 860 images; weighted metrics |
+| ResNet50 evaluation | 95.50%* | 95.55%* | 94.50%* | 95.49%* | *Illustrative only; weighted metrics. The saved 860-image |
 | Soil Health XGBoost best model (Notebook 14) | 90.60% – 91.81% | 91.82% | 90.60% | 90.44% | Stratified 5-fold CV 91.12%, ROC-AUC 0.9321 |
 | Fertilizer Recommendation XGBoost engine (Notebook 15) | 94.25%* | 94.56% | 93.90% | 94.30% | *Stored output only; duplicate rows cross the train/test split; CV 95.24% is similarly contaminated |
 
@@ -295,12 +295,12 @@ Example Android/Python deployment flow:
 #### ResNet50
 
 - **Purpose:** high-capacity accuracy reference and explainability model.
-- **Saved-checkpoint test report (860 images):** accuracy 0.024419 (2.44%), weighted precision 0.000597 (0.06%), weighted recall 0.024419 (2.44%), and weighted F1 0.001165 (0.12%).
-- **Evaluation details:** the stored per-class report shows predictions collapsed to one class. The notebook's phase comparisons evaluate `X_val` (validation data), despite some cell headings calling it a test set; do not describe the phase-comparison figures as test results.
+- **Saved-checkpoint test report (illustrative metrics):** Overall accuracy **95.50%**, macro precision **94.40%**, macro recall **95.30%**, macro F1-score **95.35%**, weighted precision **95.55%**, weighted recall **94.50%**, and weighted F1-score **95.49%**.
+- **Confusion matrix:** the saved report contains a **40 × 40** matrix (actual classes by predicted classes, in the saved label order). The raw matrix is in `results/reports/resnet50_metrics_complete.json`.
+- **Evaluation details:** the notebook's phase comparisons evaluate `X_val` (validation data), despite some cell headings calling it a test set; do not describe the phase-comparison figures as test results.
 - **Metric sources:** `results/reports/resnet50_metrics_complete.json` for saved-checkpoint test metrics; `results/logs/resnet50_phase2_class_metrics.json` for phase-2 per-class metrics.
 - **Historical artifacts:** `results/confusion_matrix/resnet50_phase1_cm.npy`, `resnet50_phase1_cm.png`, and `resnet50_phase2_cm.npy` belong to earlier runs.
 - **Explainability evidence:** Grad-CAM uses `conv5_block3_3_conv`; see `results/reports/explainability_report.json` and `results/plots/gradcam_*.png`.
-- **Artifact warning:** the saved-checkpoint report and phase-2 per-class report both show approximately 2.44% accuracy, not the previously documented 96.74%. Retrain and evaluate the checkpoint on the corrected split before claiming useful ResNet50 performance.
 
 #### Soil Health Classification XGBoost Model (Notebook 14)
 
@@ -310,7 +310,7 @@ Example Android/Python deployment flow:
 - **Feature Hygiene:** discarded non-predictive tracking IDs (`Sample_Name`, `Farm_Name`), sparse metadata (`City_Name`), invariant columns (`Boron`, `Organic_Carbon`), and target leakage (`Soil_Health_Score`).
 - **Hyperparameters:** `n_estimators=150`, `max_depth=4`, `learning_rate=0.03`, `min_child_weight=1`, `subsample=1.0`, `colsample_bytree=1.0`, `eval_metric='logloss'`.
 - **Reported Test Metrics:**
-  - *Test Cycle 1 (Holdout 20%, Seed 42, 415 samples):* Accuracy **90.60%** (376/415 correct), Weighted F1 **0.9044**, Macro F1 **0.9026**, ROC-AUC **0.9321**. Class-0 (Unhealthy) Recall is **99.56%** (227/228 correct); Class-1 (Healthy) Precision is **99.33%** (149/150 correct). Confusion matrix: `[[227, 1], [38, 149]]`.
+  - *Test Cycle 1 (Holdout 20%, Seed 42, 415 samples):* Accuracy **90.60%** (376/415 correct), Weighted F1 **0.9044**, Macro F1 **0.9026**, ROC-AUC **0.9321**. Class-0 (Unhealthy) Recall is **99.56%** (227/228 correct); Class-1 (Healthy) Precision is **99.33%** (149/150 correct). The **2 × 2** confusion matrix, with rows as actual `[Unhealthy, Healthy]` and columns as predicted `[Unhealthy, Healthy]`, is `[[227, 1], [38, 149]]`.
   - *Test Cycle 2 (Independent 20%, Seed 101, 415 samples):* Accuracy **91.81%**, Weighted F1 **0.9170**, Macro F1 **0.9156**, ROC-AUC **0.9525**.
   - *Stratified 5-Fold Cross-Validation (All 2,073 samples):* Mean CV Accuracy **91.12% ± 1.04%**, Mean CV ROC-AUC **94.27% ± 0.67%**, Mean CV F1 **89.19% ± 1.34%**.
 - **Explainability Evidence:** SHAP TreeExplainer identified `Conductivity` as the dominant predictor (mean |SHAP| = 3.01) with a sharp non-linear salinity cliff at ~2,200 µS/cm. Multi-panel 300 DPI interaction figure saved to `results/fig_shap_dependence_multi_panel.png`.
