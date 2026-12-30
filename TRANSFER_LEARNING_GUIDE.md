@@ -239,7 +239,9 @@ loaded_model = load_transfer_learning_model(model_path)
 
 ---
 
-## Training Scripts
+## Legacy Training Scripts
+
+> These standalone scripts still read the older preprocessed arrays and evaluate on their stored test arrays. They do not consume `Training_Augmented_images/` or the saved original-image split manifest. Do not use these scripts or their metrics as results from the leakage-safe workflow. Follow the notebook workflow in `README.md`: split originals, augment training only, compare models on validation data, then evaluate only the validation-selected model on test data.
 
 ### Running Individual Models
 
@@ -284,6 +286,8 @@ Same pipeline as MobileNetV2.
 ---
 
 ### Expected Output
+
+The sample output below is historical documentation for the legacy scripts, not a result from the leakage-safe notebook workflow.
 
 Each training script produces:
 

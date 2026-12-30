@@ -2,18 +2,18 @@
     "Chemical_Fungicide (Mancozeb/Copper)": {
         "Representative_Chemicals": [
             "Copper Oxychloride or Mancozeb or Azoxystrobin",
-            "Carbendazim or Trichoderma viride",
+            "Mancozeb 75\u201380% WP (protective fungicide)",
             "Mancozeb,Neem oil 0.3% spray,Dithane-M-45",
             "Copper oxychloride,Panchgavya 3% spray"
         ],
         "Typical_Dosages": [
             "3 gm / Litre water or Azoxystrobin 0.5\u20130.7 ml/L",
             "2 gm / Litre (Drenching)",
-            "2\u20132.5 g/L"
+            "2\u20132.5 gm/Litre"
         ],
         "Primary_Advisories": [
             "Prune infected branches and burn them; spray before monsoon.",
-            "Avoid water stagnation near roots; treat soil with lime before planting.",
+            "Spray uniformly on both leaf surfaces and young shoots. Repeat only as per approved product label and disease monitoring.",
             "Spray  10\u201315 days during continuous humidity"
         ]
     },
@@ -21,25 +21,27 @@
         "Representative_Chemicals": [
             "Zinc Sulphate (ZnSO4) or \tPanchgavya 3% spray",
             "Jeevamrut soil drenching or FYM / compost or Feras Salfar",
-            "Borax,Panchgavya 3% spray",
-            "Hexaconazole or Wettable Sulphur"
+            "Magnesium Sulphate",
+            "Borax,Panchgavya 3% spray"
         ],
         "Typical_Dosages": [
             "5 gm / Litre water",
             "0.5% foliar spray== 5 g FeSO\u2084 + 2.5 g lime / litre",
-            "0.1% spray=0.1% sprayOnly once (toxic if excess!)"
+            "5 g/L (Spray)"
         ],
         "Primary_Advisories": [
             "Spray twice: once during new flush and again during fruit set.",
             "Sparay it into tree or every year spray 10\u201315g per plant (Young) / 100g per plant (Adult) in soil",
-            "Apply boron carefully (VERY small dose)"
+            "Corrects interveinal chlorosis (yellowing between veins) on older leaves."
         ]
     },
     "No_Chemical_Fertilizer (Toxicity/Flushing)": {
         "Representative_Chemicals": [
+            "Dolomite Lime",
             "Gypsum"
         ],
         "Typical_Dosages": [
+            "As per soil-test requirement",
             "200 g/m\u00b2"
         ],
         "Primary_Advisories": [
@@ -78,9 +80,9 @@
             "100\u2013150 g/plant"
         ],
         "Primary_Advisories": [
+            "Apply around the active root zone, away from the trunk, and irrigate after application.",
             "Improves fruit size, sweetness & firmness",
-            "Improves fruit size, firmness, and shelf life",
-            "Avoid MOP (KCl) fertilizer; use SOP instead to avoid adding more chloride."
+            "Improves fruit size, firmness, and shelf life"
         ]
     },
     "Phosphatic_Fertilizer (SSP/DAP)": {
@@ -95,45 +97,45 @@
             "50\u2013100 g/plant"
         ],
         "Primary_Advisories": [
+            "Apply around the active root zone and lightly incorporate into the soil.",
             "Enhances root growth & flowering",
-            "Improves root growth and flowering",
-            "Crucial for root establishment; apply only at sowing time."
+            "Improves root growth and flowering"
+        ]
+    },
+    "Soil_Amendment (Gypsum/Lime)": {
+        "Representative_Chemicals": [
+            "Gypsum (Calcium Sulphate)",
+            "Gypsum,Jeevamrut soil drenching",
+            "Gypsum, Jeevamrut soil drenching",
+            "Gypsum, Jeevamrut"
+        ],
+        "Typical_Dosages": [
+            "As per soil and sodicity assessment",
+            "250\u2013500 kg/ha",
+            "250 g/m\u00b2"
+        ],
+        "Primary_Advisories": [
+            "Use in sodic soils to improve soil structure and replace exchangeable sodium; it is not a direct general-purpose pH-lowering treatment.",
+            "Stop chemical fertilizers temporarily,Reduce salt concentration,Improve drainage,Apply organic manure",
+            "Stop chemical fertilizers, leaching irrigation, improve drainage"
         ]
     },
     "Bio_Control_Organic_Care (Trichoderma/FYM)": {
         "Representative_Chemicals": [
             "FYM / compost",
-            "Trichoderma",
-            "Trichoderma viride",
-            "Organic Mulch"
+            "Organic FYM / Compost",
+            "Organic Mulch",
+            "Trichoderma viride"
         ],
         "Typical_Dosages": [
             "Gypsum: 250\u2013500 kg/ha,Ammonium sulphate: 100\u2013150 g/tree,Elemental sulphur: 25 kg/ha",
-            "5 g/plant (soil)",
+            "10\u201320 kg/tree, depending on tree age",
             "Gypsum 250\u2013500 kg/ha, Ammonium sulphate 100 g/plant"
         ],
         "Primary_Advisories": [
             "Apply Sulphur-containing fertilizers",
-            "Improve drainage",
+            "Apply well-decomposed FYM to improve soil structure and root-zone conditions.",
             "Apply sulphur-containing fertilizers"
-        ]
-    },
-    "Soil_Amendment (Gypsum/Lime)": {
-        "Representative_Chemicals": [
-            "Gypsum,Jeevamrut soil drenching",
-            "Gypsum, Jeevamrut soil drenching",
-            "Gypsum, Jeevamrut",
-            "Agricultural Lime"
-        ],
-        "Typical_Dosages": [
-            "250\u2013500 kg/ha",
-            "250 g/m\u00b2",
-            "500 g/m\u00b2"
-        ],
-        "Primary_Advisories": [
-            "Stop chemical fertilizers temporarily,Reduce salt concentration,Improve drainage,Apply organic manure",
-            "Stop chemical fertilizers, leaching irrigation, improve drainage",
-            "Reduce salinity, improve drainage, add organic manure"
         ]
     },
     "Targeted_Insecticide (Pest/Vector)": {
@@ -151,7 +153,7 @@
         "Primary_Advisories": [
             "Control aphids early; remove infected plants",
             "Remove and destroy infected plants immediately; install yellow sticky traps.Soil application of Carbofuran (1 kg a.i./ha) at the time of sowing and 4-5 foliar\nsprays of Dimethoate (0.05%) or Metasystox (0.02%) or Nuvacron (0.05%) at an\ninterval of 10 days effectively controls the whitefly population.",
-            "No chemical cure for virus; control the aphid vectors to prevent spread."
+            "Remove infected plants; control leafhopper early"
         ]
     }
 }

@@ -25,6 +25,7 @@ Usage:
 
 import numpy as np
 import tensorflow as tf
+import cv2
 import json
 import os
 from pathlib import Path
@@ -33,12 +34,8 @@ from typing import Tuple, Dict, Optional
 
 def load_image_from_npz(file_path: str) -> np.ndarray:
     """Load preprocessed image from compressed NPZ file."""
-    try:
-        data = np.load(file_path)
+    with np.load(file_path) as data:
         return data['image'].astype('float32')
-    except Exception as e:
-        print(f"Error loading {file_path}: {e}")
-        return np.zeros((224, 224, 3), dtype='float32')
 
 
 def create_train_val_test_datasets(
@@ -46,6 +43,7 @@ def create_train_val_test_datasets(
     batch_size: int = 16,
     use_smote: bool = False,
     smote_base_path: Optional[str] = None,
+    training_augmented_dir: Optional[str] = None,
     k_neighbors: int = 3,
     random_state: int = 42
 ) -> Tuple[tf.data.Dataset, tf.data.Dataset, tf.data.Dataset, Dict]:
@@ -57,12 +55,19 @@ def create_train_val_test_datasets(
         batch_size: Batch size for datasets
         use_smote: If True, uses/generates SMOTE balanced training dataset
         smote_base_path: Custom directory for SMOTE data (defaults to results/preprocessed_data_smote)
+        training_augmented_dir: Optional folder produced from training-split originals only
         k_neighbors: Number of nearest neighbors for SMOTE interpolation
         random_state: Random seed for reproducibility
         
     Returns:
         train_ds, val_ds, test_ds, metadata_dict
     """
+    if use_smote and training_augmented_dir is not None:
+        raise ValueError(
+            "Use either SMOTE or Training_Augmented_images, not both. "
+            "The leakage-safe image pipeline uses training-only image augmentation."
+        )
+
     if smote_base_path is None:
         parent_dir = os.path.dirname(os.path.abspath(base_path))
         smote_base_path = os.path.join(parent_dir, "preprocessed_data_smote")
@@ -128,6 +133,53 @@ def create_train_val_test_datasets(
         val_count = split_info['val_count']
         test_count = split_info['test_count']
 
+    original_train_count = train_count
+    augmented_records = []
+    if training_augmented_dir is not None:
+        manifest_path = os.path.join(
+            training_augmented_dir, 'augmentation_manifest.json'
+        )
+        if not os.path.isfile(manifest_path):
+            raise FileNotFoundError(
+                f"Training augmentation manifest not found: {manifest_path}"
+            )
+        if use_smote:
+            raise ValueError("Training augmentation cannot be mixed with SMOTE data.")
+
+        with open(manifest_path, 'r', encoding='utf-8') as manifest_file:
+            augmentation_manifest = json.load(manifest_file)
+        if augmentation_manifest.get('source_split') != 'train':
+            raise ValueError("Augmentation manifest must declare source_split='train'.")
+
+        original_train_paths = {
+            os.path.normcase(os.path.abspath(metadata['image_paths'][int(index)]))
+            for index in split_info['train_indices']
+        }
+        for record in augmentation_manifest.get('images', []):
+            label = record.get('label')
+            source_path = record.get('source')
+            augmented_path = os.path.abspath(
+                os.path.join(training_augmented_dir, record.get('path', ''))
+            )
+            if label not in label_encoding:
+                raise ValueError(f"Unknown augmented-image label: {label!r}")
+            if (
+                source_path is None
+                or os.path.normcase(os.path.abspath(source_path)) not in original_train_paths
+            ):
+                raise ValueError(
+                    "An augmented image does not originate from the saved training split: "
+                    f"{source_path!r}"
+                )
+            if not os.path.isfile(augmented_path):
+                raise FileNotFoundError(f"Augmented training image not found: {augmented_path}")
+            augmented_records.append((augmented_path, label_encoding[label]))
+
+        train_labels = np.concatenate(
+            [train_labels, np.asarray([label for _, label in augmented_records], dtype=np.int64)]
+        )
+        train_count += len(augmented_records)
+
     # Convert labels to one-hot
     y_train = tf.keras.utils.to_categorical(train_labels, num_classes=num_classes)
     y_val = tf.keras.utils.to_categorical(val_labels, num_classes=num_classes)
@@ -139,7 +191,20 @@ def create_train_val_test_datasets(
         np.random.shuffle(indices)
         for i in range(0, train_count, batch_size):
             batch_indices = indices[i:min(i + batch_size, train_count)]
-            batch_images = [load_image_from_npz(os.path.join(active_train_dir, f'train_{idx:05d}.npz')) for idx in batch_indices]
+            batch_images = []
+            for idx in batch_indices:
+                if idx < original_train_count:
+                    image = load_image_from_npz(
+                        os.path.join(active_train_dir, f'train_{idx:05d}.npz')
+                    )
+                else:
+                    augmented_path, _ = augmented_records[idx - original_train_count]
+                    image = cv2.imread(augmented_path, cv2.IMREAD_COLOR)
+                    if image is None:
+                        raise ValueError(f"Unable to read augmented image: {augmented_path}")
+                    image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+                    image = cv2.resize(image, (224, 224)).astype(np.float32) / 255.0
+                batch_images.append(image)
             batch_labels = [y_train[idx] for idx in batch_indices]
             yield np.array(batch_images, dtype=np.float32), np.array(batch_labels, dtype=np.float32)
 
@@ -190,6 +255,7 @@ def create_train_val_test_datasets(
         'label_encoding': label_encoding,
         'batches_per_epoch': (train_count + batch_size - 1) // batch_size,
         'smote_enabled': bool(use_smote),
+        'training_augmented_images': len(augmented_records),
         'train_labels': train_labels,
         'val_labels': val_labels,
         'test_labels': test_labels

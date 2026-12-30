@@ -14,7 +14,10 @@ import os
 import json
 from sklearn.metrics import (confusion_matrix, classification_report, 
                             precision_score, recall_score, f1_score, accuracy_score)
-from model_utils import compute_class_weights_from_labels
+try:
+    from model_utils import compute_class_weights_from_labels
+except ImportError:
+    from .model_utils import compute_class_weights_from_labels
 
 
 # ============================================================================

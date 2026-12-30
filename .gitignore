@@ -42,6 +42,7 @@ models/tflite/
 *.tif
 *.webp
 *.svg
+!IMAGE_TRAINING_WORKFLOW.svg
 *.zip
 *.rar
 *.7z
